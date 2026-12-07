@@ -138,8 +138,8 @@ a{color:#44594F}a:hover{color:#2F3F37}
 <h3 style="margin: 0; font-weight: 900; font-size: 40px; line-height: 0.95; letter-spacing: -0.02em">Les challenges du mois</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.55">Un brief court à contrainte forte, débloqué le 1er de chaque mois. Il reste secret jusqu'au jour J : de quoi travailler ta vitesse d'exécution.</p>
 <ul style="margin: 0; padding: 0 0 0 20px; font-size: 15px; line-height: 1.7">
-<li>2 à 3 semaines pour rendre</li>
-<li>Un rendu simple : 1 visuel ou 1 planche</li>
+<li>1 mois pour rendre, et tu peux y travailler pendant les séances</li>
+<li>1 rendu par personne</li>
 <li>30 min de restitution en séance : mur d'affichage, vote, débrief éclair</li>
 </ul>
 <a href="#challenges" style="margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; color: #1F2623; font-weight: 700; font-size: 15px; text-decoration: none; padding: 10px 0; min-height: 44px; box-sizing: border-box">Voir le calendrier
@@ -367,7 +367,7 @@ a{color:#44594F}a:hover{color:#2F3F37}
 </li>
 <li class="reveal" style="border: 2px solid #44594F; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 10px"><span style="display: inline-flex; width: 36px; height: 36px; border-radius: 999px; background: #44594F; color: #FFFFFF; align-items: center; justify-content: center; font-weight: 700">2</span><strong style="font-size: 18px">Tu crées</strong></div>
-<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4B524E">2 à 3 semaines, en dehors des séances. Un seul visuel ou une planche : va à l'essentiel.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4B524E">1 mois pour rendre. Tu peux y travailler chez toi ou pendant les séances. 1 rendu par personne.</p>
 </li>
 <li class="reveal" style="border: 2px solid #44594F; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 10px"><span style="display: inline-flex; width: 36px; height: 36px; border-radius: 999px; background: #44594F; color: #FFFFFF; align-items: center; justify-content: center; font-weight: 700">3</span><strong style="font-size: 18px">Le mur</strong></div>
@@ -465,8 +465,8 @@ class Component extends DCLogic {
         theme: d.theme || '',
         hasTheme: !!d.theme,
         themeShort: d.themeShort || '',
-        rendu: d.rendu || '1 visuel ou 1 planche',
-        delai: d.delai || '2 à 3 semaines, restitution en séance',
+        rendu: d.rendu || '1 rendu par personne',
+        delai: d.delai || '1 mois, restitution en séance',
         hasDelai: !!d.delai,
         unlocked: unlocked,
         locked: !unlocked,
@@ -574,7 +574,7 @@ class Component extends DCLogic {
     const progressStyle = 'height: 100%; width: ' + pct + '%; background: #44594F; border-radius: 999px;';
     const progressLabel = doneN + (doneN > 1 ? ' étapes terminées' : ' étape terminée') + ' sur ' + stepDefs.length + ', ' + nowN + ' en cours · ' + pct + ' % du projet';
     const sessDefs = [
-      ['2026-12-07', [[9, 13], [14, 16]]], ['2026-12-14', [[14, 16]]],
+      ['2026-11-30', [[11, 13], [14, 18]]], ['2026-12-07', [[9, 13], [14, 16]]], ['2026-12-14', [[14, 16]]],
       ['2027-01-25', [[11, 13]]], ['2027-02-01', [[11, 13]]], ['2027-02-15', [[14, 16]]],
       ['2027-03-09', [[11, 13]]], ['2027-03-15', [[9, 13]]], ['2027-03-22', [[14, 16]]],
       ['2027-04-05', [[16, 18]]], ['2027-04-12', [[14, 16]]], ['2027-04-19', [[9, 11]]], ['2027-04-26', [[9, 11]]],
@@ -611,7 +611,7 @@ class Component extends DCLogic {
       g.items.push({ day: it.day, hours: it.hours, style: st, badgeStyle: bs, status: label });
     });
     const nextSession = nextS ? { kicker: nextS.live ? 'Séance en cours' : 'Prochaine séance', day: nextS.day, hours: nextS.hours } : { kicker: '', day: '', hours: '' };
-    const planningIntro = sessDefs.length + ' journées de séance, de décembre 2026 à juin 2027, soit ' + totalH + ' h au planning (encore ' + leftH + ' h à venir).';
+    const planningIntro = sessDefs.length + ' journées de séance, de novembre 2026 à juin 2027, soit ' + totalH + ' h au planning (encore ' + leftH + ' h à venir).';
     return { planningMonths: planningMonths, nextSession: nextSession, hasNextSession: !!nextS, planningIntro: planningIntro, challenges: challenges, current: current, hasCurrent: currentIdx >= 0, next: next, hasNext: !!nextDef, filters: filters, concours: concours, steps: steps, progressStyle: progressStyle, progressLabel: progressLabel, progressValue: pct };
   }
 }
