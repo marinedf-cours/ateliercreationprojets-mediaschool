@@ -38,6 +38,7 @@ a{color:#44594F}a:hover{color:#2F3F37}
 </a>
 <nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; font-size: 16px">
 <a href="#programme" style="color: #1F2623; text-decoration: none; padding: 10px 0">Le programme</a>
+<a href="#planning" style="color: #1F2623; text-decoration: none; padding: 10px 0">Planning</a>
 <a href="#regles" style="color: #1F2623; text-decoration: none; padding: 10px 0">Les règles</a>
 <a href="#concours" style="color: #1F2623; text-decoration: none; padding: 10px 0">Concours</a>
 <a href="#challenges" style="color: #1F2623; text-decoration: none; padding: 10px 0">Challenges</a>
@@ -205,6 +206,39 @@ a{color:#44594F}a:hover{color:#2F3F37}
 <li style="display: flex; gap: 10px"><span aria-hidden="true" style="flex: none; width: 14px; height: 14px; border-radius: 4px; background: #C9BFB7; margin-top: 3px"></span><span><strong>8 h</strong> · finalisation et soutenance</span></li>
 </ul>
 </div>
+</div>
+</div>
+</section>
+
+<!-- Planning des séances -->
+<section id="planning" style="background: #F6F2EF">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="color: #44594F; font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase">Calendrier</div>
+<h2 style="margin: 0; font-weight: 900; font-size: clamp(40px, 6vw, 68px); line-height: 0.95; letter-spacing: -0.02em">Le planning des séances</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.5; max-width: 760px">{{planningIntro}} Les horaires peuvent évoluer : vérifie toujours ton emploi du temps.</p>
+</div>
+<sc-if value="{{hasNextSession}}" hint-placeholder-val="{{ true }}">
+<div class="reveal" style="background: #44594F; color: #FFFFFF; border-radius: 28px; padding: 28px 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F7C9C9">{{nextSession.kicker}}</span>
+<strong style="font-size: 32px; line-height: 1.1">{{nextSession.day}}</strong>
+</div>
+<span style="background: #EF8589; color: #1F2623; font-weight: 800; font-size: 22px; padding: 12px 22px; border-radius: 999px">{{nextSession.hours}}</span>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px">
+<sc-for list="{{planningMonths}}" as="m" hint-placeholder-count="7">
+<div class="reveal" style="background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-weight: 800; font-size: 24px; line-height: 1">{{m.name}}</h3>
+<sc-for list="{{m.items}}" as="it" hint-placeholder-count="3">
+<div style="{{it.style}}">
+<div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px; line-height: 1.3">{{it.day}}</strong><span style="font-size: 14px; line-height: 1.4">{{it.hours}}</span></div>
+<span style="{{it.badgeStyle}}">{{it.status}}</span>
+</div>
+</sc-for>
+</div>
+</sc-for>
 </div>
 </div>
 </section>
@@ -539,7 +573,46 @@ class Component extends DCLogic {
     const pct = Math.round((gotW / totalW) * 100);
     const progressStyle = 'height: 100%; width: ' + pct + '%; background: #44594F; border-radius: 999px;';
     const progressLabel = doneN + (doneN > 1 ? ' étapes terminées' : ' étape terminée') + ' sur ' + stepDefs.length + ', ' + nowN + ' en cours · ' + pct + ' % du projet';
-    return { challenges: challenges, current: current, hasCurrent: currentIdx >= 0, next: next, hasNext: !!nextDef, filters: filters, concours: concours, steps: steps, progressStyle: progressStyle, progressLabel: progressLabel, progressValue: pct };
+    const sessDefs = [
+      ['2026-12-07', [[9, 13], [14, 16]]], ['2026-12-14', [[14, 16]]],
+      ['2027-01-25', [[11, 13]]], ['2027-02-01', [[11, 13]]], ['2027-02-15', [[14, 16]]],
+      ['2027-03-09', [[11, 13]]], ['2027-03-15', [[9, 13]]], ['2027-03-22', [[14, 16]]],
+      ['2027-04-05', [[16, 18]]], ['2027-04-12', [[14, 16]]], ['2027-04-19', [[9, 11]]], ['2027-04-26', [[9, 11]]],
+      ['2027-05-03', [[9, 13]]], ['2027-05-10', [[9, 11]]], ['2027-05-18', [[11, 13], [14, 16]]], ['2027-05-31', [[9, 13]]],
+      ['2027-06-14', [[9, 11], [16, 18]]], ['2027-06-21', [[9, 13]]]
+    ];
+    const wd = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    const rowBase = 'display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px;';
+    const pillBase = 'flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px;';
+    let totalH = 0, leftH = 0, nextS = null;
+    const sess = sessDefs.map((s) => {
+      const p = s[0].split('-').map(Number);
+      const slots = s[1];
+      const start = new Date(p[0], p[1] - 1, p[2], slots[0][0]).getTime();
+      const end = new Date(p[0], p[1] - 1, p[2], slots[slots.length - 1][1]).getTime();
+      const h = slots.reduce((a, x) => a + x[1] - x[0], 0);
+      totalH += h;
+      const done = now >= end, live = now >= start && now < end;
+      if (!done) leftH += h;
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      const item = { y: p[0], mo: p[1] - 1, day: wd[d.getDay()] + ' ' + p[2] + (p[2] === 1 ? 'er' : '') + ' ' + months[p[1] - 1], hours: slots.map((x) => x[0] + 'h – ' + x[1] + 'h').join(' · ') + ' (' + h + ' h)', done: done, live: live };
+      if (!done && !nextS) nextS = item;
+      return item;
+    });
+    const planningMonths = [];
+    sess.forEach((it) => {
+      let st, bs, label;
+      if (it.done) { st = rowBase + ' background: #F6F2EF; color: #6B716D;'; bs = pillBase + ' background: #FFFFFF; color: #6B716D; border: 1px solid #D9D3CE;'; label = 'Passée'; }
+      else if (it === nextS) { st = rowBase + ' background: #44594F; color: #FFFFFF;'; bs = pillBase + ' background: #EF8589; color: #1F2623;'; label = it.live ? 'En cours' : 'Prochaine'; }
+      else { st = rowBase + ' background: #FFFFFF; color: #1F2623; border: 1px solid #E3DCD5;'; bs = pillBase + ' background: #F6F2EF; color: #44594F;'; label = 'À venir'; }
+      const key = it.y + '-' + it.mo;
+      let g = planningMonths.find((x) => x.key === key);
+      if (!g) { g = { key: key, name: cap(months[it.mo]) + ' ' + it.y, items: [] }; planningMonths.push(g); }
+      g.items.push({ day: it.day, hours: it.hours, style: st, badgeStyle: bs, status: label });
+    });
+    const nextSession = nextS ? { kicker: nextS.live ? 'Séance en cours' : 'Prochaine séance', day: nextS.day, hours: nextS.hours } : { kicker: '', day: '', hours: '' };
+    const planningIntro = sessDefs.length + ' journées de séance, de décembre 2026 à juin 2027, soit ' + totalH + ' h au planning (encore ' + leftH + ' h à venir).';
+    return { planningMonths: planningMonths, nextSession: nextSession, hasNextSession: !!nextS, planningIntro: planningIntro, challenges: challenges, current: current, hasCurrent: currentIdx >= 0, next: next, hasNext: !!nextDef, filters: filters, concours: concours, steps: steps, progressStyle: progressStyle, progressLabel: progressLabel, progressValue: pct };
   }
 }
 
