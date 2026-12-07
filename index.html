@@ -267,7 +267,7 @@ a{color:#44594F}a:hover{color:#2F3F37}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
 <div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #EF8589">La contrainte</div><div style="font-size: 17px; line-height: 1.5">{{current.constraint}}</div></div>
 <div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #EF8589">Le rendu</div><div style="font-size: 17px; line-height: 1.5">{{current.rendu}}</div></div>
-<div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #EF8589">Le délai</div><div style="font-size: 17px; line-height: 1.5">2 à 3 semaines, restitution en séance</div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #EF8589">Le délai</div><div style="font-size: 17px; line-height: 1.5">{{current.delai}}</div></div>
 </div>
 <sc-if value="{{current.beforeMarch}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0; border: 2px solid #EF8589; border-radius: 14px; padding: 12px 16px; font-size: 15px; line-height: 1.5">Ce challenge compte pour la règle « au moins 1 rendu avant mars 2027 ».</p>
@@ -305,6 +305,9 @@ a{color:#44594F}a:hover{color:#2F3F37}
 <span style="font-size: 15px; line-height: 1.45">{{c.constraint}}</span>
 <sc-if value="{{c.hasTheme}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 14px; line-height: 1.45"><strong>Thème :</strong> {{c.themeShort}}</span>
+</sc-if>
+<sc-if value="{{c.hasDelai}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; line-height: 1.45"><strong>À rendre :</strong> {{c.delai}}</span>
 </sc-if>
 </div>
 </sc-if>
@@ -403,8 +406,8 @@ class Component extends DCLogic {
     const now = this.state.now;
     const months = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
     const defs = [
-      { y: 2026, m: 10, title: 'Affiche typographique', constraint: '100 % typo, 2 couleurs maximum', theme: "Promouvoir la programmation d'un théâtre qui propose des pièces classiques, des spectacles d'humour, des ballets et des concerts.", themeShort: "affiche pour la programmation d'un théâtre" },
-      { y: 2026, m: 11, title: 'Les vœux de MediaSchool Nice', constraint: 'Sans rouge ni doré (le logo MediaSchool reste tel quel)', theme: "Crée la carte de vœux 2027 de MediaSchool Nice, envoyée dans la newsletter de l'école. À toi de trouver un autre univers pour souhaiter la bonne année à toute l'école.", themeShort: "la carte de vœux newsletter de MediaSchool Nice", rendu: '1 visuel au format newsletter, 600 px de large (export en 1200 px)' },
+      { y: 2026, m: 10, title: 'Affiche typographique', constraint: '100 % typo, 2 couleurs maximum', theme: "Promouvoir la programmation d'un théâtre qui propose des pièces classiques, des spectacles d'humour, des ballets et des concerts.", themeShort: "affiche pour la programmation d'un théâtre", delai: 'Jusqu’au 31 décembre 2026' },
+      { y: 2026, m: 11, title: 'Les vœux de MediaSchool Nice', constraint: 'Sans rouge ni doré (le logo MediaSchool reste tel quel)', theme: "Crée la carte de vœux 2027 de MediaSchool Nice, envoyée dans la newsletter de l'école. À toi de trouver un autre univers pour souhaiter la bonne année à toute l'école.", themeShort: "la carte de vœux newsletter de MediaSchool Nice", rendu: '1 visuel au format newsletter, 600 px de large (export en 1200 px)', delai: 'Jusqu’au 31 décembre 2026' },
       { y: 2027, m: 0, title: 'Refonte express', constraint: "Refondre une identité existante en 24 h" },
       { y: 2027, m: 1, title: "Pochette d'album", constraint: 'Pour un artiste fictif' },
       { y: 2027, m: 2, title: 'Campagne sans image', constraint: '3 visuels, uniquement du texte' },
@@ -429,6 +432,8 @@ class Component extends DCLogic {
         hasTheme: !!d.theme,
         themeShort: d.themeShort || '',
         rendu: d.rendu || '1 visuel ou 1 planche',
+        delai: d.delai || '2 à 3 semaines, restitution en séance',
+        hasDelai: !!d.delai,
         unlocked: unlocked,
         locked: !unlocked,
         beforeMarch: i < 4,
@@ -489,6 +494,8 @@ class Component extends DCLogic {
     const tagLabels = { visuel: 'Design graphique', video: 'Vidéo', photo: 'Photo', bd: 'BD & illustration', ecriture: 'Écriture' };
     const all = [
       { name: 'Concours étudiant de Chaumont 2027', type: 'visuel', what: '28e concours étudiant de la Biennale internationale de design graphique de Chaumont, sur le thème « Frontières, espace et limite » : occuper l’entre-deux créé par une frontière, une ligne de crête, un littoral ou un cours d’eau. Format libre : affiche, animation, lettre, son, manifeste, installation…', deadline: 'Inscription et envoi avant le mardi 9 mars 2027', prize: 'Projets sélectionnés exposés et primés à la Biennale de Chaumont le 29 mai 2027', link: 'https://www.centrenationaldugraphisme.fr/en/events/28e-concours-etudiant', linkLabel: 'Voir le concours et le règlement' },
+      { name: 'Club des D.A. · Concours étudiant 2027', type: 'visuel', what: 'Le concours étudiant du Club des Directeurs Artistiques, sur un vrai brief d’AXA France et de son agence Publicis France : la lutte contre les violences conjugales. Format et supports libres. Attention : c’est l’école qui inscrit et dépose les projets, parle-m’en avant de te lancer.', deadline: 'Fin février (date exacte à vérifier sur le site)', prize: 'Projets shortlistés publiés dans le livre du Club des D.A. · lauréats invités à la cérémonie · diffusion possible d’une campagne', link: 'https://leclubdesda.org/pages/concours-etudiant', linkLabel: 'Voir le concours' },
+      { name: 'Mlle Pitch Awards 2027 × Toit à Moi', type: 'visuel', what: 'Le concours de publicité citoyen : une campagne pour Toit à Moi, association engagée contre le sans-abrisme, pour la faire connaître et soutenir sa collecte de dons. Catégories : affiche print, DOOH, film, radio, digital, 360…', deadline: 'Jusqu’au 2 mars 2027', prize: 'Un vrai plan média national pour les lauréats : affichage print et DOOH, presse, télévision, cinéma, radio et digital', link: 'https://www.cbnews.fr/node/103503', linkLabel: 'Lire l’annonce du concours' },
       { name: 'CEWE Photo Award 2027', type: 'photo', what: 'Le plus grand concours photo du monde, gratuit, avec 10 catégories. Entre 16 et 25 ans, tu concours aussi pour le Young Talent Award.', deadline: 'Jusqu’au 31 mai 2027 · chaque mois, 3 photos + 1 Young Talent primées', prize: 'Young Talent Award : un voyage de 5 000 € et 2 500 € de matériel photo · grand gagnant : un voyage de 10 000 €', link: 'https://concours.cewe.fr/cewephotoaward2027/fr_fr/', linkLabel: 'Participer sur le site CEWE' },
       { name: 'Fisheye × AOC Vouvray · « La couleur des sens »', type: 'photo', what: 'Une série de 2 à 6 photographies, avec une description, autour de l’AOC Vouvray : terroir, savoir-faire vigneron et sensations de la dégustation. Pas besoin d’aller sur place. Attention, loi Évin : aucune scène de consommation, de fête ou de convivialité. Réservé aux majeurs.', deadline: 'Jusqu’au 3 janvier 2027 inclus', prize: '1er prix : 800 € et une résidence artistique de 15 jours · du 2e au 6e prix : de 400 à 150 € · exposition à la Fisheye Gallery à Paris en mars 2027', link: 'https://fisheyemagazine.fr/concours/concours-fisheye-x-aoc-vouvray/', linkLabel: 'Voir le concours et le règlement' },
       { name: 'CROUS – Photo « Une minute avant… »', type: 'photo', what: 'Le concours national de photographie étudiante, sur le thème imposé « Une minute avant… ». Une seule image, une vraie idée.', deadline: 'Inscription avant le 12 mai 2027', prize: 'Prix régionaux et nationaux du CROUS', link: 'https://www.lescrous.fr/nos-services/une-offre-de-services-riche-et-de-qualite-pour-tous-les-etudiants/concours-de-creation-etudiante/photo-concours/', linkLabel: 'Voir le concours' },
